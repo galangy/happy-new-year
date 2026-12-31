@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Selamat Tahun Baru 2027 ✨</title>
+    <!-- Memuat Tailwind CSS untuk tata letak responsif yang cepat dan rapi -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Google Fonts: Inter untuk teks UI, Playfair Display untuk kesan elegan, dan Space Grotesk untuk angka -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Pengaturan dasar dan gradasi langit malam */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(ellipse at bottom, #0d1330 0%, #070a1c 45%, #050510 100%);
+            font-family: 'Inter', sans-serif;
+            color: #f8fafc;
+            user-select: none;
+        }
+
+        /* Canvas kembang api & bintang */
+        #skyCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            display: block;
+            cursor: crosshair;
+        }
+
+        /* Lapisan kilatan lembut di langit saat kembang api besar meledak */
+        #skyFlash {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0;
+            transition: opacity 0.12s ease-out;
+        }
+
+        /* Efek Glassmorphism untuk kartu countdown */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.42);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow:
+                0 10px 30px -10px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .glass-pill {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .glass-pill:hover {
+            background: rgba(30, 41, 59, 0.72);
+            border-color: rgba(251, 191, 36, 0.45);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(251, 191, 36, 0.18);
+        }
+
+        .glass-pill:active {
+            transform: translateY(0px) scale(0.97);
+        }
+
+        /* Tipografi Angka Countdown */
+        .countdown-number {
+            font-family: 'Space Grotesk', sans-serif;
+            text-shadow: 0 0 22px rgba(251, 191, 36, 0.35);
+        }
+
+        /* Animasi pop kecil saat angka berubah */
+        @keyframes tickPop {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.08); text-shadow: 0 0 30px rgba(251, 191, 36, 0.75); }
+            100% { transform: scale(1); }
+        }
+        .tick-pop {
+            animation: tickPop 0.32s ease-out;
+        }
+
+        /* Teks spektakuler HAPPY NEW YEAR 2027 */
+        .ny-title {
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(
+                110deg,
+                #fff7d6 0%,
+                #fcd34d 25%,
+                #f59e0b 48%,
+                #fde68a 65%,
+                #e0f2fe 85%,
+                #fcd34d 100%
+            );
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmerGold 4.5s linear infinite, glowPulse 3s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.42));
+        }
+
+        @keyframes shimmerGold {
+            to { background-position: 220% center; }
+        }
+
+        @keyframes glowPulse {
+            from { filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.35)) drop-shadow(0 0 40px rgba(245, 158, 11, 0.2)); }
+            to { filter: drop-shadow(0 0 32px rgba(251, 191, 36, 0.7)) drop-shadow(0 0 70px rgba(236, 72, 153, 0.35)); }
+        }
+
+        /* Transisi masuk perayaan */
+        .celebration-enter {
+            animation: celebrationReveal 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes celebrationReveal {
+            0% {
+                opacity: 0;
+                transform: scale(0.84) translateY(24px);
+                filter: blur(8px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                filter: blur(0);
+            }
+        }
+
+        /* Animasi melayang lembut */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-slow {
+            animation: gentleFloat 4.5s ease-in-out infinite;
+        }
+
+        /* Lapisan partikel shimmer/confetti halus */
+        .confetti-piece {
+            position: fixed;
+            top: -12px;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            pointer-events: none;
+            z-index: 3;
+            opacity: 0.85;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 1;
+            }
+            85% {
+                opacity: 0.85;
+            }
+            100% {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Toast notifikasi kecil */
+        #toast {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between min-h-screen overflow-hidden">
+
+    <!-- Canvas Utama untuk Bintang & Kembang Api -->
+    <canvas id="skyCanvas"></canvas>
+
+    <!-- Lapisan Kilatan Langit -->
+    <div id="skyFlash"></div>
+
+    <!-- Header Minimalis (Kontrol Atas) -->
+    <header class="relative z-10 w-full flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-8 sm:pt-6 pointer-events-none">
+        <!-- Badge Status -->
+        <div class="pointer-events-auto glass-pill rounded-full px-4 py-2 flex items-center gap-2.5">
+            <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24] animate-pulse"></span>
+            <span id="statusText" class="text-xs sm:text-sm font-medium tracking-wide text-slate-200">Menuju Tahun Baru 2027</span>
+        </div>
+
+        <!-- Tombol Kontrol Kanan Atas -->
+        <div class="pointer-events-auto flex flex-wrap items-center gap-2 sm:gap-3">
+            <!-- Tombol Luncurkan Kembang Api -->
+            <button id="btnLaunch" class="glass-pill rounded-full px-3.5 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium text-amber-200 flex items-center gap-1.5 cursor-pointer" title="Luncurkan salvo kembang api">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                </svg>
+                <span>Luncurkan</span>
+            </button>
+
+            <!-- Tombol Suara -->
+            <button id="btnSound" class="glass-pill rounded-full px-3.5 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5 cursor-pointer" title="Nyalakan atau matikan suara ledakan">
+                <svg id="iconSoundOff" class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                </svg>
+                <svg id="iconSoundOn" class="w-4 h-4 text-amber-300 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <span id="labelSound">Suara: Mati</span>
+            </button>
+
+            <!-- Tombol Simulasi 00:00 -->
+            <button id="btnSimulate" class="glass-pill rounded-full px-3.5 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium text-cyan-200 border-cyan-400/30 flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span id="labelSimulate">Simulasi 00:00</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Konten Utama di Tengah Layar -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 text-center pointer-events-none">
+
+        <!-- Bagian Countdown (Tampil sebelum 00:00:00) -->
+        <section id="countdownSection" class="w-full max-w-4xl flex flex-col items-center transition-all duration-700">
+            <p class="text-xs sm:text-sm md:text-base uppercase tracking-[0.28em] text-amber-300/90 font-medium mb-3 sm:mb-4">
+                Hitung Mundur Malam Tahun Baru
+            </p>
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white mb-8 sm:mb-12 drop-shadow-[0_4px_24px_rgba(255,255,255,0.18)]">
+                Menyambut <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200">2027</span>
+            </h1>
+
+            <!-- Grid Kartu Glassmorphism -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 md:gap-6 w-full max-w-3xl">
+                <!-- Hari -->
+                <div class="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-7 flex flex-col items-center justify-center">
+                    <span id="cdDays" class="countdown-number text-4xl sm:text-5xl md:text-7xl font-bold text-amber-100 tabular-nums leading-none">00</span>
+                    <span class="mt-2 sm:mt-3 text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.22em] text-slate-300/80 font-medium">Hari</span>
+                </div>
+                <!-- Jam -->
+                <div class="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-7 flex flex-col items-center justify-center">
+                    <span id="cdHours" class="countdown-number text-4xl sm:text-5xl md:text-7xl font-bold text-amber-100 tabular-nums leading-none">00</span>
+                    <span class="mt-2 sm:mt-3 text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.22em] text-slate-300/80 font-medium">Jam</span>
+                </div>
+                <!-- Menit -->
+                <div class="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-7 flex flex-col items-center justify-center">
+                    <span id="cdMinutes" class="countdown-number text-4xl sm:text-5xl md:text-7xl font-bold text-amber-100 tabular-nums leading-none">00</span>
+                    <span class="mt-2 sm:mt-3 text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.22em] text-slate-300/80 font-medium">Menit</span>
+                </div>
+                <!-- Detik -->
+                <div class="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-7 flex flex-col items-center justify-center border-amber-400/25">
+                    <span id="cdSeconds" class="countdown-number text-4xl sm:text-5xl md:text-7xl font-bold text-amber-300 tabular-nums leading-none">00</span>
+                    <span class="mt-2 sm:mt-3 text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.22em] text-amber-200/80 font-medium">Detik</span>
+                </div>
+            </div>
+
+            <p id="targetDateText" class="mt-6 sm:mt-8 text-xs sm:text-sm text-slate-300/75 tracking-wide">
+                Menuju 1 Januari 2027 • 00:00:00 Waktu Lokal
+            </p>
+        </section>
+
+        <!-- Bagian Perayaan Tahun Baru (Otomatis muncul saat 00:00:00) -->
+        <section id="celebrationSection" class="hidden w-full max-w-4xl flex flex-col items-center float-slow">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/35 text-amber-200 text-xs sm:text-sm tracking-[0.2em] uppercase mb-5 backdrop-blur-md">
+                ✨ 1 Januari 2027 ✨
+            </div>
+            
+            <h1 class="ny-title text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black tracking-tight leading-[1.05] mb-5 sm:mb-7 px-2">
+                HAPPY NEW YEAR<br>2027
+            </h1>
+
+            <p class="max-w-xl text-sm sm:text-base md:text-lg text-slate-100/90 leading-relaxed font-light px-4 drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
+                Selamat datang tahun baru! Semoga penuh kebahagiaan, kesehatan, kedamaian, dan kesuksesan di setiap langkah yang kita jalani.
+            </p>
+        </section>
+
+    </main>
+
+    <!-- Footer Petunjuk Interaktif -->
+    <footer class="relative z-10 w-full flex flex-col items-center justify-center pb-5 sm:pb-7 px-4 pointer-events-none">
+        <div class="glass-pill rounded-full px-4 py-1.5 text-[11px] sm:text-xs text-slate-300/85 tracking-wide flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-300 animate-ping"></span>
+            <span>Klik di mana saja untuk menyalakan kembang api</span>
+        </div>
+    </footer>
+
+    <!-- Toast Notifikasi Ringan -->
+    <div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-20 glass-pill rounded-full px-4 py-2 text-xs sm:text-sm text-amber-200 opacity-0 translate-y-3 pointer-events-none">
+        Suara kembang api diaktifkan
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // =========================================================================
+            // 1. KONFIGURASI & REFERENSI DOM
+            // =========================================================================
+            const canvas = document.getElementById('skyCanvas');
+            const ctx = canvas.getContext('2d');
+            const skyFlash = document.getElementById('skyFlash');
+
+            const countdownSection = document.getElementById('countdownSection');
+            const celebrationSection = document.getElementById('celebrationSection');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+
+            const cdDays = document.getElementById('cdDays');
+            const cdHours = document.getElementById('cdHours');
+            const cdMinutes = document.getElementById('cdMinutes');
+            const cdSeconds = document.getElementById('cdSeconds');
+
+            const btnSimulate = document.getElementById('btnSimulate');
+            const labelSimulate = document.getElementById('labelSimulate');
+            const btnSound = document.getElementById('btnSound');
+            const labelSound = document.getElementById('labelSound');
+            const iconSoundOn = document.getElementById('iconSoundOn');
+            const iconSoundOff = document.getElementById('iconSoundOff');
+            const btnLaunch = document.getElementById('btnLaunch');
+            const toast = document.getElementById('toast');
+
+            // Target: 1 Januari 2027 pukul 00:00:00 waktu lokal pengguna
+            const TARGET_DATE = new Date(2027, 0, 1, 0, 0, 0).getTime();
+
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            let isCelebrating = false;
+            let isSimulated = false;
+            let soundEnabled = false;
+            let audioCtx = null;
+
+            let lastSeconds = null;
+            let autoLaunchTimer = 0;
+            let confettiInterval = null;
+            let flashTimeout = null;
+
+            // Palet warna kembang api yang mewah & neon
+            const PALETTES = [
+                ['#fcd34d', '#fbbf24', '#fef3c7', '#f59e0b'], // Emas klasik
+                ['#22d3ee', '#67e8f9', '#e0f2fe', '#06b6d4'], // Cyan neon
+                ['#f472b6', '#e879f9', '#fdf2f8', '#d946ef'], // Magenta & Ungu
+                ['#a78bfa', '#c4b5fd', '#f5f3ff', '#7c3aed'], // Ungu galaksi
+                ['#ffffff', '#fde68a', '#bae6fd', '#f9a8d4'], // Campuran berkilau
+                ['#fb7185', '#fda4af', '#fef08a', '#f43f5e']  // Coral & Emas
+            ];
+
+            // =========================================================================
+            // 2. WEB AUDIO API (EFEK SUARA LEDAKAN KEMBANG API TANPA FILE EKSTERNAL)
+            // =========================================================================
+            function initAudio() {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        audioCtx = new AudioContext();
+                    }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }
+
+            function playLaunchSound() {
+                if (!soundEnabled || !audioCtx) return;
+                try {
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(180 + Math.random() * 80, now);
+                    osc.frequency.exponentialRampToValueAtTime(600 + Math.random() * 200, now + 0.35);
+
+                    gain.gain.setValueAtTime(0.015, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.36);
+                } catch (e) {}
+            }
+
+            function playExplosionSound(intensity = 1) {
+                if (!soundEnabled || !audioCtx) return;
+                try {
+                    const now = audioCtx.currentTime;
+                    const duration = 0.55 + Math.random() * 0.35;
+                    const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+
+                    // Membuat white noise yang cepat meluruh untuk suara dentuman halus
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2.2);
+                    }
+
+                    const noise = audioCtx.createBufferSource();
+                    noise.buffer = buffer;
+
+                    // Filter lowpass agar terdengar seperti ledakan di langit malam (tidak menusuk telinga)
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(480 + Math.random() * 260, now);
+                    filter.frequency.exponentialRampToValueAtTime(80, now + duration);
+
+                    const gain = audioCtx.createGain();
+                    const vol = Math.min(0.14 * intensity, 0.22);
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    noise.start(now);
+                } catch (e) {}
+            }
+
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.remove('opacity-0', 'translate-y-3');
+                toast.classList.add('opacity-100', 'translate-y-0');
+                clearTimeout(toast._timer);
+                toast._timer = setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-3');
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                }, 2200);
+            }
+
+            // =========================================================================
+            // 3. PENGATURAN CANVAS & BINTANG BERKELAP-KELIP
+            // =========================================================================
+            let stars = [];
+
+            function createStars() {
+                const count = Math.floor((width * height) / 5500);
+                stars = [];
+                for (let i = 0; i < Math.min(Math.max(count, 80), 260); i++) {
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height * 0.85,
+                        radius: Math.random() * 1.5 + 0.3,
+                        alpha: Math.random() * 0.7 + 0.2,
+                        twinkleSpeed: Math.random() * 0.025 + 0.008,
+                        phase: Math.random() * Math.PI * 2,
+                        color: Math.random() > 0.82 ? '#fde68a' : (Math.random() > 0.75 ? '#bae6fd' : '#ffffff')
+                    });
+                }
+            }
+
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                canvas.style.width = width + 'px';
+                canvas.style.height = height + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                createStars();
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+
+            // =========================================================================
+            // 4. SISTEM KEMBANG API (ROKET, PARTIKEL, TRAIL, KILATAN LANGIT)
+            // =========================================================================
+            const rockets = [];
+            const particles = [];
+
+            function triggerSkyFlash(color, intensity = 0.14) {
+                skyFlash.style.background = `radial-gradient(circle at 50% 35%, ${color}, transparent 70%)`;
+                skyFlash.style.opacity = intensity;
+                clearTimeout(flashTimeout);
+                flashTimeout = setTimeout(() => {
+                    skyFlash.style.opacity = 0;
+                }, 110);
+            }
+
+            class Rocket {
+                constructor(targetX, targetY) {
+                    this.x = targetX !== undefined ? targetX + (Math.random() - 0.5) * 40 : width * (0.15 + Math.random() * 0.7);
+                    this.y = height + 10;
+                    this.targetX = targetX !== undefined ? targetX : this.x + (Math.random() - 0.5) * 80;
+                    this.targetY = targetY !== undefined ? targetY : height * (0.14 + Math.random() * 0.34);
+
+                    const dx = this.targetX - this.x;
+                    const dy = this.targetY - this.y;
+                    const dist = Math.hypot(dx, dy);
+                    const speed = 9 + Math.random() * 4.5;
+
+                    this.vx = (dx / dist) * speed;
+                    this.vy = (dy / dist) * speed;
+                    this.palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+                    this.color = this.palette[0];
+                    this.trail = [];
+                    this.exploded = false;
+                }
+
+                update() {
+                    this.trail.push({ x: this.x, y: this.y });
+                    if (this.trail.length > 10) this.trail.shift();
+
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.vy += 0.04; // Sedikit gravitasi saat menanjak
+
+                    // Meledak jika sudah mendekati target atau mulai melambat turun
+                    if (this.y <= this.targetY || this.vy >= -0.8) {
+                        this.explode();
+                        return false;
+                    }
+                    return true;
+                }
+
+                draw() {
+                    if (this.trail.length > 1) {
+                        ctx.beginPath();
+                        ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                        for (let i = 1; i < this.trail.length; i++) {
+                            ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                        }
+                        ctx.strokeStyle = this.color;
+                        ctx.lineWidth = 2.2;
+                        ctx.globalAlpha = 0.75;
+                        ctx.stroke();
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 2.6, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.globalAlpha = 1;
+                    ctx.fill();
+                }
+
+                explode() {
+                    this.exploded = true;
+                    const style = Math.random();
+                    const particleCount = isCelebrating ? (75 + Math.floor(Math.random() * 45)) : (55 + Math.floor(Math.random() * 30));
+
+                    if (style < 0.25) {
+                        // Pola Cincin (Ring)
+                        for (let i = 0; i < particleCount; i++) {
+                            const angle = (Math.PI * 2 * i) / particleCount;
+                            const speed = 3.2 + Math.random() * 0.8;
+                            particles.push(new Particle(this.x, this.y, angle, speed, this.palette));
+                        }
+                    } else if (style < 0.45) {
+                        // Pola Ledakan Ganda (Double Burst)
+                        for (let i = 0; i < particleCount; i++) {
+                            const angle = Math.random() * Math.PI * 2;
+                            const speed = (i % 2 === 0 ? 4.8 : 2.2) + Math.random() * 1.4;
+                            particles.push(new Particle(this.x, this.y, angle, speed, this.palette));
+                        }
+                    } else {
+                        // Pola Bola Klasik (Chrysanthemum)
+                        for (let i = 0; i < particleCount; i++) {
+                            const angle = Math.random() * Math.PI * 2;
+                            const speed = 1.2 + Math.random() * 4.8;
+                            particles.push(new Particle(this.x, this.y, angle, speed, this.palette));
+                        }
+                    }
+
+                    triggerSkyFlash(this.palette[0], isCelebrating ? 0.16 : 0.1);
+                    playExplosionSound(isCelebrating ? 1.1 : 0.85);
+                }
+            }
+
+            class Particle {
+                constructor(x, y, angle, speed, palette) {
+                    this.x = x;
+                    this.y = y;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.friction = 0.962 + Math.random() * 0.015;
+                    this.gravity = 0.055 + Math.random() * 0.025;
+                    this.alpha = 1;
+                    this.decay = 0.011 + Math.random() * 0.012;
+                    this.color = palette[Math.floor(Math.random() * palette.length)];
+                    this.size = 1.5 + Math.random() * 2.1;
+                    this.trail = [];
+                    this.twinkle = Math.random() > 0.65;
+                }
+
+                update() {
+                    this.trail.push({ x: this.x, y: this.y });
+                    if (this.trail.length > 5) this.trail.shift();
+
+                    this.vx *= this.friction;
+                    this.vy *= this.friction;
+                    this.vy += this.gravity;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.alpha -= this.decay;
+
+                    return this.alpha > 0.02;
+                }
+
+                draw() {
+                    if (this.trail.length > 1) {
+                        ctx.beginPath();
+                        ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                        for (let i = 1; i < this.trail.length; i++) {
+                            ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                        }
+                        ctx.strokeStyle = this.color;
+                        ctx.lineWidth = this.size * 0.85;
+                        ctx.globalAlpha = this.alpha * 0.55;
+                        ctx.stroke();
+                    }
+
+                    const flicker = this.twinkle ? (0.55 + Math.random() * 0.45) : 1;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.globalAlpha = this.alpha * flicker;
+                    ctx.fill();
+                }
+            }
+
+            function launchFirework(x, y) {
+                rockets.push(new Rocket(x, y));
+                playLaunchSound();
+            }
+
+            function launchSalvo(count = 4) {
+                for (let i = 0; i < count; i++) {
+                    setTimeout(() => {
+                        launchFirework(
+                            width * (0.12 + Math.random() * 0.76),
+                            height * (0.14 + Math.random() * 0.34)
+                        );
+                    }, i * 180);
+                }
+            }
+
+            // =========================================================================
+            // 5. CONFETTI / SHIMMER HALUS SAAT PERAYAAN 2027
+            // =========================================================================
+            function spawnConfetti() {
+                if (!isCelebrating) return;
+                const el = document.createElement('div');
+                el.className = 'confetti-piece';
+                const colors = ['#fcd34d', '#fde68a', '#22d3ee', '#f472b6', '#a78bfa', '#ffffff'];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                el.style.width = (5 + Math.random() * 5) + 'px';
+                el.style.height = (5 + Math.random() * 7) + 'px';
+                el.style.animationDuration = (4 + Math.random() * 4) + 's';
+                document.body.appendChild(el);
+                el.addEventListener('animationend', () => el.remove());
+            }
+
+            // =========================================================================
+            // 6. TRANSISI MOMEN 00:00 (TAHUN BARU 2027)
+            // =========================================================================
+            function enterCelebration(simulated = false) {
+                if (isCelebrating && isSimulated === simulated) return;
+                isCelebrating = true;
+                isSimulated = simulated;
+
+                countdownSection.classList.add('hidden');
+                celebrationSection.classList.remove('hidden');
+                celebrationSection.classList.remove('celebration-enter');
+                void celebrationSection.offsetWidth; // Reflow untuk restart animasi
+                celebrationSection.classList.add('celebration-enter');
+
+                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-300 shadow-[0_0_12px_#22d3ee] animate-ping';
+                statusText.textContent = simulated ? 'Mode Simulasi 2027' : 'Selamat Tahun Baru 2027!';
+                labelSimulate.textContent = simulated ? 'Kembali ke Countdown' : 'Ulangi Perayaan';
+
+                // Luncurkan salvo pembuka meriah
+                launchSalvo(6);
+
+                // Mulai confetti halus
+                if (!confettiInterval) {
+                    confettiInterval = setInterval(spawnConfetti, 220);
+                }
+            }
+
+            function exitSimulation() {
+                isSimulated = false;
+                // Jika waktu asli sudah melewati target, tetap di perayaan
+                if (Date.now() >= TARGET_DATE) {
+                    statusText.textContent = 'Selamat Tahun Baru 2027!';
+                    labelSimulate.textContent = 'Ulangi Perayaan';
+                    return;
+                }
+
+                isCelebrating = false;
+                celebrationSection.classList.add('hidden');
+                countdownSection.classList.remove('hidden');
+
+                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24] animate-pulse';
+                statusText.textContent = 'Menuju Tahun Baru 2027';
+                labelSimulate.textContent = 'Simulasi 00:00';
+
+                if (confettiInterval) {
+                    clearInterval(confettiInterval);
+                    confettiInterval = null;
+                }
+                updateCountdown();
+            }
+
+            // =========================================================================
+            // 7. HITUNGAN MUNDUR REAL-TIME
+            // =========================================================================
+            function pad(num) {
+                return String(num).padStart(2, '0');
+            }
+
+            function triggerTick(el) {
+                el.classList.remove('tick-pop');
+                void el.offsetWidth;
+                el.classList.add('tick-pop');
+            }
+
+            function updateCountdown() {
+                if (isSimulated) return;
+
+                const now = Date.now();
+                const diff = TARGET_DATE - now;
+
+                if (diff <= 0) {
+                    enterCelebration(false);
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const minutes = Math.floor((diff / (1000 * 60)) % 60);
+                const seconds = Math.floor((diff / 1000) % 60);
+
+                if (cdDays.textContent !== pad(days)) cdDays.textContent = pad(days);
+                if (cdHours.textContent !== pad(hours)) cdHours.textContent = pad(hours);
+                if (cdMinutes.textContent !== pad(minutes)) cdMinutes.textContent = pad(minutes);
+
+                if (lastSeconds !== seconds) {
+                    cdSeconds.textContent = pad(seconds);
+                    triggerTick(cdSeconds);
+                    lastSeconds = seconds;
+                }
+            }
+
+            // =========================================================================
+            // 8. LOOP ANIMASI UTAMA
+            // =========================================================================
+            let time = 0;
+
+            function animate() {
+                requestAnimationFrame(animate);
+                time += 1;
+
+                // Bersihkan canvas dengan efek jejak (fade) yang halus agar langit tetap terlihat
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 1;
+                ctx.clearRect(0, 0, width, height);
+
+                // Gambar bintang berkelap-kelip
+                for (let i = 0; i < stars.length; i++) {
+                    const s = stars[i];
+                    const twinkle = Math.sin(time * s.twinkleSpeed + s.phase) * 0.35 + 0.65;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = s.color;
+                    ctx.globalAlpha = s.alpha * twinkle;
+                    ctx.fill();
+                }
+
+                // Mode additive glow untuk kembang api agar terlihat bercahaya di langit malam
+                ctx.globalCompositeOperation = 'lighter';
+
+                // Update & gambar roket
+                for (let i = rockets.length - 1; i >= 0; i--) {
+                    if (!rockets[i].update()) {
+                        rockets.splice(i, 1);
+                    } else {
+                        rockets[i].draw();
+                    }
+                }
+
+                // Update & gambar partikel ledakan
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    if (!particles[i].update()) {
+                        particles.splice(i, 1);
+                    } else {
+                        particles[i].draw();
+                    }
+                }
+
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 1;
+
+                // Peluncuran otomatis kembang api
+                autoLaunchTimer++;
+                const launchInterval = isCelebrating ? 32 : 165;
+                if (autoLaunchTimer >= launchInterval) {
+                    autoLaunchTimer = 0;
+                    if (isCelebrating) {
+                        // Intensitas meriah saat tahun baru
+                        const burstCount = Math.random() > 0.65 ? 2 : 1;
+                        for (let b = 0; b < burstCount; b++) {
+                            launchFirework();
+                        }
+                    } else if (rockets.length < 3) {
+                        // Sesekali menyala lembut saat menunggu countdown
+                        launchFirework();
+                    }
+                }
+            }
+
+            // =========================================================================
+            // 9. EVENT LISTENER INTERAKTIF
+            // =========================================================================
+            // Klik / tap di layar mana saja untuk meluncurkan kembang api
+            canvas.addEventListener('pointerdown', (e) => {
+                initAudio();
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = Math.min(e.clientY - rect.top, height * 0.72);
+                launchFirework(x, y);
+            });
+
+            // Tombol Luncurkan Salvo
+            btnLaunch.addEventListener('click', (e) => {
+                e.stopPropagation();
+                initAudio();
+                launchSalvo(4);
+            });
+
+            // Tombol Suara
+            btnSound.addEventListener('click', (e) => {
+                e.stopPropagation();
+                soundEnabled = !soundEnabled;
+                if (soundEnabled) {
+                    initAudio();
+                    iconSoundOn.classList.remove('hidden');
+                    iconSoundOff.classList.add('hidden');
+                    labelSound.textContent = 'Suara: Hidup';
+                    showToast('Suara kembang api diaktifkan');
+                } else {
+                    iconSoundOn.classList.add('hidden');
+                    iconSoundOff.classList.remove('hidden');
+                    labelSound.textContent = 'Suara: Mati';
+                    showToast('Suara dimatikan');
+                }
+            });
+
+            // Tombol Simulasi 00:00 / Kembali ke Countdown
+            btnSimulate.addEventListener('click', (e) => {
+                e.stopPropagation();
+                initAudio();
+                if (isSimulated) {
+                    exitSimulation();
+                } else {
+                    enterCelebration(true);
+                }
+            });
+
+            // Inisialisasi saat halaman siap
+            resizeCanvas();
+            updateCountdown();
+            setInterval(updateCountdown, 250);
+            animate();
+        })();
+    </script>
+</body>
+</html>
